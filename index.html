@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Planner</title>
+<meta name="description" content="Pick your subjects and chapters, rate the hard ones, and get a day-by-day study dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1c3a;--bg:#f3f4ff;--pri:#5b4bff;--easy:#1fbf8f;--mid:#ffb020;--hard:#ff5470;--mute:#686b8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.top{background:var(--ink);color:#fff;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top b{font-size:1.2rem}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps button{background:none;border:2px solid #4a4d7a;color:#c9cbf0;border-radius:99px;padding:3px 14px}
+.steps .on{background:#fff;color:var(--ink);border-color:#fff}
+.steps button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:1.2rem;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:60ch}
+.box{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:18px;margin-bottom:18px}
+.lbl{display:block;font-weight:700;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tile,.btn,.seg button{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:9px 16px;font-weight:500}
+.tile.on{background:var(--pri);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.btn{background:var(--pri);color:#fff;font-weight:700;box-shadow:4px 4px 0 var(--ink);padding:11px 22px}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:disabled{background:#c9cae0;box-shadow:none;cursor:not-allowed}
+input[type=date],input[type=number],input[type=text],select{border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff}
+input[type=number]{width:90px}
+input[type=range]{width:min(100%,360px);accent-color:var(--pri)}
+.big{font-size:2rem;font-weight:700;min-width:70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.subj{border:2px solid var(--ink);border-radius:14px;padding:14px;background:#fff;text-align:left;position:relative;min-height:92px}
+.subj.on{background:var(--c);color:#fff;box-shadow:4px 4px 0 var(--ink)}
+.subj b{display:block;font-size:1.05rem}
+.subj small{opacity:.85}
+.subj input{margin-top:8px;width:100%;font-size:.85rem;color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:2px solid var(--ink);border-radius:99px;padding:4px 14px;background:#fff}
+.tab.on{background:var(--c);color:#fff}
+.ch{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed #cfd1ee}
+.ch.off{opacity:.45}
+.ch input{width:20px;height:20px;accent-color:var(--ink)}
+.seg{display:flex}
+.seg button{border-radius:0;padding:4px 12px;font-size:.88rem;margin-left:-2px}
+.seg button:first-child{border-radius:10px 0 0 10px;margin:0}
+.seg button:last-child{border-radius:0 10px 10px 0}
+.seg .on[data-v="1"]{background:var(--easy)}.seg .on[data-v="2"]{background:var(--mid)}.seg .on[data-v="3"]{background:var(--hard);color:#fff}
+.seg .on{font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:12px 14px}
+.stat b{display:block;font-size:1.8rem;line-height:1.1}
+.stat.p{background:var(--ink);color:#fff}
+.bar{height:10px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--pri))}
+.sp{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:.95rem}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.cell{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:4px 6px;text-align:left;min-height:68px}
+.cell small{color:var(--mute);display:block;line-height:1.1}
+.cell b{font-size:1.1rem}
+.cell.rest{background:#e7e8f5;border-style:dashed}
+.cell.revision{background:#fff4d6}
+.cell.today{box-shadow:3px 3px 0 var(--pri);border-color:var(--pri)}
+.cell.exam{background:var(--hard);color:#fff}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.dots i{width:9px;height:9px;border-radius:3px;background:var(--c);border:1px solid var(--ink)}
+.dots i.d{opacity:.25}
+.day{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:14px 0;border-top:2px solid var(--ink)}
+.day h4{margin:0}.day small{color:var(--mute)}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;border:2px solid var(--ink);border-radius:99px;padding:0 8px;margin-left:6px;background:#fff;color:var(--ink)}
+.pill.d1{background:var(--easy)}.pill.d2{background:var(--mid)}.pill.d3{background:var(--hard);color:#fff}
+.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-left:6px solid var(--c);padding-left:10px;margin:4px 0}
+.task input{width:20px;height:20px;margin-top:3px;accent-color:var(--ink)}
+.task.done span{text-decoration:line-through;color:var(--mute)}
+.warn{border:2px solid var(--hard);background:#ffe9ed;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+@media(max-width:600px){.day{grid-template-columns:1fr}.sp{grid-template-columns:100px 1fr 40px}.ch{grid-template-columns:auto 1fr}.ch .seg{grid-column:1/-1}}
+@media print{.top,.noprint,.cal{display:none!important}body{background:#fff}.box{border-width:1px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), app = $('#app');
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hrs = h => Number(h.toFixed(2)) + 'h';
+const fmt = (d, o) => d.toLocaleDateString('en-IN', o);
+const L = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }, W = { 1: 1, 2: 1.5, 3: 2.5 };
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// Chapter lists come from CISCE 2026-27 syllabus pages, Selina Concise contents pages and the NCERT 2026-27 books (Ganita Manjari, Exploration).
+// Always compare with your own textbook. Anything missing: add your own chapters.
+const COL = { Mathematics: '#5b4bff', Physics: '#0d8bd9', Chemistry: '#e0457b', Biology: '#18a05e', Science: '#0b9a7a', 'English Language': '#c77700', English: '#c77700',
+  'English Literature': '#8a4bd8', Hindi: '#d6541f', Marathi: '#0f9aa8', 'History and Civics': '#a8583a', 'History and Political Science': '#a8583a', History: '#a8583a',
+  'Social Science': '#a8583a', Geography: '#4f8a1f', 'Computer Applications': '#2c3e8f' };
+const BK = (n, s) => [n, s.split('|')];
+const GEN = ['Mathematics', 'Science', 'English', 'Hindi', 'Marathi', 'History', 'Geography', 'Computer Applications'].map(n => [n, []]);
+const CAT = {
+ ICSE: [
+  ['Mathematics', [BK('Syllabus units (17)', 'Rational and Irrational Numbers|Compound Interest|Expansions|Factorization|Linear Equations in Two Variables|Indices (Exponents)|Logarithms|Triangles|Mid Point and Intercept Theorem|Pythagoras Theorem|Rectilinear Figures|Theorems on Areas of Parallelograms and Triangles|Circles|Statistics|Mensuration|Trigonometry|Coordinate Geometry'),
+    BK('Selina Concise Mathematics (25)', 'Rational & Irrational Numbers|Compound Interest [Basic Concepts]|Compound Interest [Applications]|Expansions|Factorisation|Simultaneous (Linear) Equations|Indices [Exponents]|Logarithms|Triangles [Congruency in Triangles]|Isosceles Triangles [Including Inequalities]|Mid-point Theorem & its Converse|Pythagoras Theorem|Rectilinear Figures|Construction of Polygons|Area Theorems|Circle|Statistics|Mean & Median|Area & Perimeter of Plane Figures|Solids [Surface Area & Volume]|Trigonometrical Ratios|Solution of Right Triangles|Co-ordinate Geometry|Graphical Solution|Distance Formula')], 'Books students commonly use: Selina Concise, ML Aggarwal.'],
+  ['Physics', [BK('Syllabus units (8)', 'Measurements and Experimentation|Motion in One Dimension|Laws of Motion|Fluids|Heat and Energy|Light|Sound|Electricity and Magnetism'),
+    BK('Selina Concise Physics (10)', 'Measurements and Experimentation|Motion in One Dimension|Laws of Motion|Pressure in Fluids and Atmospheric Pressure|Upthrust in Fluids, Archimedes’ Principle and Floatation|Heat and Energy|Reflection of Light|Propagation of Sound Waves|Current Electricity|Magnetism')], 'Books students commonly use: Selina Concise.'],
+  ['Chemistry', [BK('Syllabus units / Selina Concise (8)', 'The Language of Chemistry|Chemical Changes and Reactions|Water|Atomic Structure and Chemical Bonding|The Periodic Table|Study of the First Element: Hydrogen|Study of Gas Laws|Atmospheric Pollution')], 'Selina Concise follows these 8 units. Dalal is another common book.'],
+  ['Biology', [BK('Syllabus units (17)', 'Introducing Biology|Cell|Tissue|The Flower|Pollination and Fertilization|Structure and Germination of Seeds|Respiration in Plants|Diversity in Living Organisms|Economic Importance of Bacteria and Fungi|Nutrition in Humans|Digestive System in Man|Movement and Locomotion|Skin|The Respiratory System|Health and Hygiene|Aids to Health and Health Organization|Waste Generation and Management')], ''],
+  ['English Language', [BK('Paper topics', 'Composition|Letter Writing|Notice and Email Writing|Comprehension|Functional Grammar')], ''],
+  ['English Literature', [], 'Texts differ by school. Add the chapters or acts your school teaches.'],
+  ['Hindi', [], 'Add chapters from your Hindi textbook.'], ['Marathi', [], 'Add chapters from your Marathi textbook.'],
+  ['History and Civics', [BK('Syllabus (18)', 'The Harappan Civilisation|Our Constitution|The Vedic Period|Salient Features of the Constitution I|Jainism and Buddhism|Salient Features of the Constitution II|The Mauryan Empire|Elections|The Sangam Age|The State Legislatures|The Age of the Guptas|Medieval India (A) The Cholas|Medieval India (B) The Delhi Sultanate|Medieval India (C) The Mughal Empire|Medieval India (D) Composite Culture|The Modern Age in Europe (A) Renaissance|The Modern Age in Europe (B) Reformation|The Modern Age in Europe (C) Industrial Revolution')], 'Common book: Total History and Civics (Morning Star).'],
+  ['Geography', [BK('Syllabus (18)', 'Earth as a Planet|Geographic Grid: Latitudes and Longitudes|Rotation and Revolution|Earth’s Structure|Landforms of the Earth|Rocks|Volcanoes|Earthquakes|Weathering and Denudation|Hydrosphere|Composition and Structure of the Atmosphere|Insolation|Atmospheric Pressure and Winds|Humidity|Pollution: Types and Sources|Effects of Pollution|Preventive Measures|Natural Regions of the World')], 'Common books: Total Geography (Morning Star), Rachna Sapra.'],
+  ['Computer Applications', [BK('Syllabus (9)', 'Introduction to Object Oriented Programming Concepts|Elementary Concept of Objects and Classes|Values and Data Types|Operators in Java|Input in Java|Mathematical Library Methods|Conditional Constructs in Java|Iterative Constructs in Java|Nested for Loops')], 'Common book: Kips Logix.']
+ ],
+ CBSE: [
+  ['Mathematics', [BK('NCERT Ganita Manjari Part I (2026-27)', 'Orienting Yourself: The Use of Coordinates|Introduction to Linear Polynomials|The World of Numbers|Exploring Algebraic Identities|I’m Up and Down, and Round and Round|Measuring Space: Perimeter and Area|The Mathematics of Maybe: Introduction to Probability|Predicting What Comes Next: Exploring Sequences and Progressions'),
+    BK('Older NCERT Mathematics (15)', 'Number Systems|Polynomials|Coordinate Geometry|Linear Equations in Two Variables|Introduction to Euclid’s Geometry|Lines and Angles|Triangles|Quadrilaterals|Areas of Parallelograms and Triangles|Circles|Constructions|Heron’s Formula|Surface Areas and Volumes|Statistics|Probability')], 'Use the older list only if your school still uses the older book.'],
+  ['Science', [BK('NCERT Exploration (2026-27)', 'Exploration: Entering the World of Secondary Science|Cell: The Building Block of Life|Tissues in Action|Describing Motion Around Us|Exploring Mixtures and their Separation|How Forces Affect Motion|Work, Energy, and Simple Machines|Journey Inside the Atom|Atomic Foundations of Matter|Sound Waves: Characteristics and Applications|Reproduction: How Life Continues|Patterns in Life: Diversity and Classification|Earth as a System: Energy, Matter, and Life'),
+    BK('Older NCERT Science (15)', 'Matter in Our Surroundings|Is Matter Around Us Pure?|Atoms and Molecules|Structure of the Atom|The Fundamental Unit of Life|Tissues|Diversity in Living Organisms|Motion|Force and Laws of Motion|Gravitation|Work and Energy|Sound|Why Do We Fall Ill|Natural Resources|Improvement in Food Resources')], 'Use the older list only if your school still uses the older book.'],
+  ['Social Science', [BK('NCERT 2026-27 (9)', 'Understanding Social Science|Shaping of the Earth’s Surface|Atmosphere and Climate|Early Humans and Beginning of Civilisation|State and Society up to 1000 CE|Democracy|Elections|Building Blocks in Economics: The Problem of Choice|The Price Puzzle: What Drives the Market')], ''],
+  ['English', [], 'New NCERT book is Kaveri. Add your chapters.'], ['Hindi', [], 'New NCERT book is Ganga. Add your chapters.']
+ ],
+ 'Maharashtra SSC': ['Mathematics', 'Science', 'History and Political Science', 'Geography', 'English', 'Marathi', 'Hindi'].map(n => [n, [], 'Add chapters from your Balbharati textbook.']),
+ Other: GEN
+};
+const meta = (b, n) => (CAT[b] || CAT.Other).find(c => c[0] === n) || [n, [], ''];
+const mk = b => (CAT[b] || CAT.Other).map(([name, bk]) => ({ name, color: COL[name] || '#5b4bff', on: false, exam: '', bk: 0, ch: (bk[0] ? bk[0][1] : []).map(n => ({ n, d: 2, on: true })) }));
+const KEY = 'study-planner-v3';
+const fresh = () => ({ step: 0, max: 0, board: 'ICSE', cls: 'IX', start: iso(new Date()), days: 30, hours: 3, rest: -1, rev: 6, tab: 0, done: {}, by: {}, subs: mk('ICSE') });
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); if (!S || !S.subs) S = fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const chosen = () => S.subs.filter(x => x.on);
+const picked = x => x.ch.filter(c => c.on);
+
+/* ---------- Planner ---------- */
+function plan(s) {
+  const start = parse(s.start), N = Math.max(0, +s.days || 0), H = +s.hours || 0;
+  const days = [];
+  for (let i = 0; i < N; i++) { const d = new Date(start); d.setDate(start.getDate() + i); days.push({ date: d, type: d.getDay() === +s.rest ? 'rest' : 'study', tasks: [], exam: [] }); }
+  const usable = days.filter(d => d.type !== 'rest');
+  const R = Math.min(Math.max(+s.rev || 0, 0), Math.max(usable.length - 1, 0));
+  usable.slice(usable.length - R).forEach(d => d.type = 'revision');
+  const study = days.filter(d => d.type === 'study'), rev = days.filter(d => d.type === 'revision');
+  const subs = chosen().map(x => ({ name: x.name, color: x.color, ex: x.exam ? parse(x.exam) : null,
+    chs: picked(x).map(c => ({ name: c.n, diff: c.d, left: W[c.d], done: 0 })).sort((a, b) => b.diff - a.diff) }))
+    .filter(x => x.chs.length).map(x => ({ ...x, rem: x.chs.reduce((t, c) => t + c.left, 0) }));
+  subs.forEach(x => { if (x.ex) days.forEach(d => { if (+d.date === +x.ex) d.exam.push(x.name); }); });
+  const need = subs.reduce((t, x) => t + x.rem, 0);
+  const left = (x, i) => study.reduce((n, d, j) => n + (j >= i && (!x.ex || d.date < x.ex) ? 1 : 0), 0);
+
+  const fill = cap0 => {
+    days.forEach(d => { if (d.type === 'study') d.tasks = []; });
+    subs.forEach(x => { x.rem = x.chs.reduce((t, c) => t + W[c.diff], 0); x.chs.forEach(c => { c.left = W[c.diff]; c.done = 0; }); });
+    study.forEach((day, i) => {
+      let cap = cap0; const given = {};
+      while (cap > 0.01) {
+        let best = null, top = -Infinity;
+        for (const x of subs) { if (x.rem <= 0.01) continue; const l = left(x, i); if (!l) continue; const sc = x.rem / l - (given[x.name] || 0); if (sc > top) { top = sc; best = x; } }
+        if (!best) break;
+        const ch = best.chs.find(c => c.left > 0.01);
+        let h = Math.min(cap, ch.left, 1);
+        if (ch.left - h < 0.25 && ch.left <= cap) h = ch.left;
+        let t = day.tasks.find(k => k.sub === best.name && k.ch === ch.name);
+        if (!t) { t = { sub: best.name, c: best.color, ch: ch.name, diff: ch.diff, h: 0, cont: ch.done > 0, fin: false, kind: 'S' }; day.tasks.push(t); }
+        t.h += h; ch.left -= h; ch.done += h; best.rem -= h; cap -= h; given[best.name] = (given[best.name] || 0) + h;
+        if (ch.left <= 0.01) t.fin = true;
+      }
+    });
+    return subs.filter(x => x.rem > 0.01);
+  };
+  // Spread work evenly over the study days. If a deadline would be missed, use full-length days instead.
+  const even = Math.min(H, Math.ceil(need / Math.max(study.length, 1) * 2) / 2 || H);
+  let unf = fill(even);
+  if (unf.length && even < H) unf = fill(H);
+
+  const load = rev.map(() => 0), items = [];
+  subs.forEach(x => x.chs.forEach(c => items.push({ x, c })));
+  items.sort((a, b) => b.c.diff - a.c.diff).forEach(it => {
+    let pick = -1;
+    rev.forEach((d, k) => { if ((!it.x.ex || d.date < it.x.ex) && (pick < 0 || load[k] < load[pick])) pick = k; });
+    if (pick < 0) return;
+    load[pick] += it.c.diff; rev[pick].tasks.push({ sub: it.x.name, c: it.x.color, ch: it.c.name, diff: it.c.diff, kind: 'R', w: it.c.diff });
+  });
+  rev.forEach(d => { const tot = d.tasks.reduce((t, k) => t + k.w, 0); d.tasks.forEach(k => k.h = Math.max(0.25, Math.round(H * k.w / tot * 4) / 4)); });
+  return { days, need, unf, subs, studyDays: study.length, revDays: rev.length,
+    nCh: subs.reduce((t, x) => t + x.chs.length, 0), hard: subs.reduce((t, x) => t + x.chs.filter(c => c.diff === 3).length, 0) };
+}
+const key = (d, t) => `${iso(d.date)}|${t.kind}|${t.sub}|${t.ch}`;
+
+/* ---------- Views ---------- */
+const STEPS = ['Basics', 'Subjects', 'Chapters', 'Dashboard'];
+function topbar() {
+  const ok = chosen().some(x => picked(x).length);
+  return `<div class="top"><b>Study Planner</b><nav class="steps noprint">${STEPS.map((n, i) =>
+    `<button data-a="go" data-v="${i}" class="${S.step === i ? 'on' : ''}"${i > S.max || (i === 3 && !ok) ? ' disabled' : ''}>${i + 1}. ${n}</button>`).join('')}</nav></div>`;
+}
+const chip = (a, v, on, txt) => `<button class="tile ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${txt}</button>`;
+
+function v0() {
+  return `<h1>Let's set up your plan</h1><p class="lead">Four quick questions. You can change any of them later.</p>
+  <div class="box"><span class="lbl">Board</span><div class="row">${['ICSE', 'CBSE', 'Maharashtra SSC', 'Other'].map(b => chip('board', b, S.board === b, b)).join('')}</div>
+    <p class="mute" style="margin:10px 0 0">${(CAT[S.board] || []).some(c => c[1].length) ? 'Ready-made Class IX chapter lists for 2026-27. You can still add your own.' : 'No ready-made chapter lists for this board yet. You will add your own chapters in step 3.'}</p></div>
+  <div class="box"><span class="lbl">How long is your plan?</span><div class="row">
+    ${[10, 15, 30].map(n => chip('len', n, +S.days === n, n + ' days')).join('')}
+    <span>or custom</span><input type="number" min="3" max="120" value="${esc(S.days)}" data-f="days" aria-label="Custom days"></div>
+    <div class="row" style="margin-top:14px"><label>Start date <input type="date" value="${S.start}" data-f="start"></label></div></div>
+  <div class="box"><span class="lbl">Study hours per day</span><div class="row"><input type="range" min="1" max="8" step="0.5" value="${S.hours}" data-f="hours" aria-label="Hours per day"><span class="big" id="hv">${hrs(+S.hours)}</span></div></div>
+  <div class="box"><span class="lbl">Weekly rest day</span><div class="row">${chip('rest', -1, +S.rest === -1, 'None')}${[1, 2, 3, 4, 5, 6, 0].map(d => chip('rest', d, +S.rest === d, DOW[d])).join('')}</div>
+    <span class="lbl" style="margin-top:16px">Revision days at the end</span><div class="row"><button class="tile" data-a="rev" data-v="-1" aria-label="Fewer">−</button><span class="big" style="min-width:40px;text-align:center">${S.rev}</span><button class="tile" data-a="rev" data-v="1" aria-label="More">+</button><span class="mute">Suggested: ${Math.round(S.days * 0.2)}</span></div></div>
+  <div class="foot"><span></span><button class="btn" data-a="go" data-v="1">Next: pick subjects</button></div>`;
+}
+
+function v1() {
+  const n = chosen().length;
+  return `<h1>Which subjects are you studying for?</h1><p class="lead">Tap to select. Add an exam date if you have one, and that subject will be finished before it.</p>
+  <div class="grid">${S.subs.map((x, i) => `<div class="subj ${x.on ? 'on' : ''}" style="--c:${x.color}" data-a="sub" data-v="${i}" role="button" tabindex="0" aria-pressed="${x.on}">
+    <b>${x.on ? '✓ ' : ''}${esc(x.name)}</b><small>${x.ch.length ? x.ch.length + ' chapters ready' : 'add your own chapters'}</small>
+    ${x.on ? `<input type="date" value="${x.exam}" data-f="exam" data-i="${i}" aria-label="${esc(x.name)} exam date" title="Exam date (optional)">` : ''}</div>`).join('')}</div>
+  <div class="foot"><button class="btn alt" data-a="go" data-v="0">Back</button><button class="btn" data-a="go" data-v="2"${n ? '' : ' disabled'}>Next: chapters (${n} selected)</button></div>`;
+}
+
+function v2() {
+  const subs = chosen(); if (S.tab >= subs.length) S.tab = 0;
+  const x = subs[S.tab], [, bks, nt] = meta(S.board, x.name);
+  const tot = subs.reduce((t, s) => t + picked(s).length, 0), hard = subs.reduce((t, s) => t + picked(s).filter(c => c.d === 3).length, 0);
+  return `<h1>Choose chapters and rate them</h1><p class="lead">Untick chapters you don't need. Mark each one Easy, Medium or Hard. Hard chapters get more time and come first.</p>
+  <div class="tabs">${subs.map((s, i) => `<button class="tab ${i === S.tab ? 'on' : ''}" style="--c:${s.color}" data-a="tab" data-v="${i}">${esc(s.name)} (${picked(s).length})</button>`).join('')}</div>
+  <div class="box" style="border-top:8px solid ${x.color}"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">${esc(x.name)}</h2>
+    <button class="tile" data-a="all" data-v="1">Select all</button><button class="tile" data-a="all" data-v="0">Select none</button>
+    <span class="mute">Set all to:</span>${[1, 2, 3].map(d => `<button class="tile" data-a="setall" data-v="${d}">${L[d]}</button>`).join('')}</div>
+    ${bks.length > 1 ? `<div class="row" style="margin-bottom:8px"><span class="mute">Textbook:</span>${bks.map((b, i) => chip('book', i, x.bk === i, esc(b[0]))).join('')}</div>` : bks.length ? `<p class="mute" style="margin:0 0 8px">Source: ${esc(bks[0][0])}</p>` : ''}${nt ? `<p class="mute" style="margin:0 0 8px">${esc(nt)}</p>` : ''}
+    ${x.ch.length ? '' : `<p class="mute">No ready-made list for this subject. Type your chapters from your textbook index below.</p>`}
+    ${x.ch.map((c, j) => `<div class="ch ${c.on ? '' : 'off'}"><input type="checkbox" data-a="inc" data-v="${j}" ${c.on ? 'checked' : ''} aria-label="Include ${esc(c.n)}"><span>${esc(c.n)}</span>
+      <div class="seg">${[1, 2, 3].map(d => `<button data-a="diff" data-i="${j}" data-v="${d}" class="${c.d === d ? 'on' : ''}">${L[d]}</button>`).join('')}</div></div>`).join('')}
+    <div class="row" style="margin-top:14px"><input type="text" id="newch" placeholder="Add your own chapter" style="flex:1;min-width:180px"><button class="btn alt" data-a="add">Add chapter</button></div></div>
+  <div class="foot"><button class="btn alt" data-a="go" data-v="1">Back</button><span class="mute">${tot} chapters, ${hard} hard</span><button class="btn" data-a="go" data-v="3"${tot ? '' : ' disabled'}>Build my plan</button></div>`;
+}
+
+function v3() {
+  const p = plan(S);
+  if (!p.nCh) return `<h1>Nothing to plan yet</h1><p class="lead">Pick at least one chapter first.</p><button class="btn" data-a="go" data-v="2">Choose chapters</button>`;
+  if (!(+S.days > 0) || !(+S.hours > 0)) return `<h1>Check your basics</h1><p class="lead">Plan length and daily hours must be above zero.</p><button class="btn" data-a="go" data-v="0">Fix basics</button>`;
+  const all = p.days.flatMap(d => d.tasks.map(t => ({ d, t, k: key(d, t) })));
+  const done = all.filter(a => S.done[a.k]).length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const todayIso = iso(new Date()), ti = p.days.findIndex(d => iso(d.date) === todayIso);
+  const first = p.days[0].date, last = p.days[p.days.length - 1].date;
+  const warn = p.unf.length ? `<div class="warn"><b>This plan is too tight.</b> ${p.unf.map(x => esc(x.name)).join(', ')} won't finish before its deadline. You need about ${hrs(Math.ceil(p.need / Math.max(p.studyDays, 1) * 4) / 4)} a day. Add days, add hours, or use fewer revision days.</div>` : '';
+  const task = (d, t) => { const k = key(d, t); return `<label class="task ${S.done[k] ? 'done' : ''}" style="--c:${t.c}"><input type="checkbox" data-k="${esc(k)}" ${S.done[k] ? 'checked' : ''}>
+    <span><b>${esc(t.sub)}</b>: ${esc(t.ch)} <span class="pill d${t.diff}">${L[t.diff]}</span><span class="pill">${hrs(t.h)}</span>${t.kind === 'R' ? '<span class="pill">revise</span>' : t.cont ? '<span class="pill">continued</span>' : ''}${t.fin && t.kind === 'S' ? '<span class="pill">chapter done</span>' : ''}</span></label>`; };
+  const today = ti >= 0 ? `<div class="box" style="background:#fff9e6"><h2>Today: Day ${ti + 1}</h2>${p.days[ti].type === 'rest' ? '<p class="mute">Rest day. Enjoy it.</p>' : p.days[ti].tasks.map(t => task(p.days[ti], t)).join('') || '<p class="mute">Free day.</p>'}</div>`
+    : `<div class="box" style="background:#fff9e6"><b>${new Date() < first ? 'Your plan starts ' + fmt(first, { day: 'numeric', month: 'short' }) + '.' : 'This plan has ended.'}</b> Open any day below to see its tasks.</div>`;
+  const sp = p.subs.map(x => { const ts = all.filter(a => a.t.sub === x.name), tot = ts.reduce((s, a) => s + a.t.h, 0), dn = ts.filter(a => S.done[a.k]).reduce((s, a) => s + a.t.h, 0), pc = tot ? Math.round(dn / tot * 100) : 0;
+    return `<div class="sp"><b style="color:${x.color}">${esc(x.name)}</b><div class="bar" style="--c:${x.color}"><i style="width:${pc}%"></i></div><span>${pc}%</span></div>`; }).join('');
+  return `<h1>Your plan</h1><p class="lead">${esc(S.board)}, Class ${esc(S.cls)}. ${fmt(first, { day: 'numeric', month: 'short' })} to ${fmt(last, { day: 'numeric', month: 'short', year: 'numeric' })}.</p>${warn}
+  <div class="stats"><div class="stat p"><b>${pct}%</b>done (${done}/${all.length} tasks)</div><div class="stat"><b>${p.nCh}</b>chapters, ${p.hard} hard</div><div class="stat"><b>${hrs(p.need)}</b>of first study</div><div class="stat"><b>${p.studyDays}+${p.revDays}</b>study + revision days</div></div>
+  ${today}<div class="box"><h2>Progress by subject</h2>${sp}</div>
+  <div class="box"><h2>Calendar</h2><div class="cal">${p.days.map((d, i) => `<button class="cell ${d.type} ${i === ti ? 'today' : ''} ${d.exam.length ? 'exam' : ''}" data-a="jump" data-v="${i}" title="${d.exam.length ? 'Exam: ' + esc(d.exam.join(', ')) : ''}"><small>${DOW[d.date.getDay()]}</small><b>${d.date.getDate()}</b>
+    <span class="dots">${d.tasks.map(t => `<i class="${S.done[key(d, t)] ? 'd' : ''}" style="--c:${t.c}"></i>`).join('')}</span></button>`).join('')}</div>
+    <p class="mute" style="margin-bottom:0">Yellow days are revision, dashed days are rest, red days have an exam. Faded squares are finished tasks.</p></div>
+  <div class="box"><div class="row" style="justify-content:space-between"><h2>Day by day</h2><span class="row noprint"><button class="btn alt" data-a="print">Print or save PDF</button><button class="btn alt" data-a="reset">Reset ticks</button><button class="btn alt" data-a="go" data-v="2">Edit chapters</button></span></div>
+  ${p.days.map((d, i) => `<div class="day" id="d${i}"><div><h4>Day ${i + 1}${d.type === 'revision' ? ' <span class="pill">revision</span>' : ''}</h4><small>${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
+    <div>${d.exam.length ? `<b style="color:var(--hard)">Exam: ${d.exam.map(esc).join(', ')}</b>` : ''}${d.type === 'rest' ? '<span class="mute">Rest day</span>' : d.tasks.map(t => task(d, t)).join('') || '<span class="mute">Free day. Catch up or rest.</span>'}</div></div>`).join('')}</div>`;
+}
+
+function render() {
+  const keep = window.scrollY;
+  app.innerHTML = topbar() + `<div class="wrap">${[v0, v1, v2, v3][S.step]()}</div>`;
+  window.scrollTo(0, keep); save();
+}
+
+/* ---------- Events ---------- */
+const go = n => { S.step = n; S.max = Math.max(S.max, n); window.scrollTo(0, 0); };
+app.addEventListener('click', e => {
+  if (e.target.closest('input[type=date]')) return;
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v, cur = () => chosen()[S.tab];
+  if (e.target.type === 'checkbox' && a !== 'inc') return;
+  if (a === 'go') go(+v);
+  else if (a === 'board') { S.by[S.board] = S.subs; S.board = v; S.subs = S.by[v] || mk(v); S.tab = 0; }
+  else if (a === 'len') { S.days = +v; S.rev = Math.round(+v * 0.2); }
+  else if (a === 'rest') S.rest = +v;
+  else if (a === 'rev') S.rev = Math.max(0, Math.min(30, S.rev + +v));
+  else if (a === 'sub') S.subs[+v].on = !S.subs[+v].on;
+  else if (a === 'tab') S.tab = +v;
+  else if (a === 'inc') { const c = cur().ch[+v]; c.on = !c.on; }
+  else if (a === 'book') { const x = cur(), bk = meta(S.board, x.name)[1][+v], old = Object.fromEntries(x.ch.map(c => [c.n, c]));
+    x.bk = +v; x.ch = bk[1].map(n => old[n] || { n, d: 2, on: true }).concat(x.ch.filter(c => c.c)); }
+  else if (a === 'diff') cur().ch[+el.dataset.i].d = +v;
+  else if (a === 'all') cur().ch.forEach(c => c.on = v === '1');
+  else if (a === 'setall') cur().ch.forEach(c => { if (c.on) c.d = +v; });
+  else if (a === 'add') { const i = $('#newch'), n = i.value.trim(); if (!n) return; n.split('\n').forEach(t => t.trim() && cur().ch.push({ n: t.trim(), d: 2, on: true, c: 1 })); }
+  else if (a === 'jump') { const t = document.getElementById('d' + v); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  else if (a === 'print') { window.print(); return; }
+  else if (a === 'reset') { if (!confirm('Clear all ticked tasks?')) return; S.done = {}; }
+  render();
+});
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'newch') { e.preventDefault(); app.querySelector('[data-a="add"]').click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('subj')) { e.preventDefault(); e.target.click(); }
+});
+app.addEventListener('input', e => { if (e.target.dataset.f === 'hours') { S.hours = +e.target.value; $('#hv').textContent = hrs(S.hours); save(); } });
+app.addEventListener('change', e => {
+  const t = e.target, f = t.dataset.f;
+  if (t.dataset.k) { if (t.checked) S.done[t.dataset.k] = true; else delete S.done[t.dataset.k]; render(); return; }
+  if (!f) return;
+  if (f === 'days') { S.days = Math.max(3, Math.min(120, +t.value || 30)); S.rev = Math.round(S.days * 0.2); }
+  else if (f === 'exam') S.subs[+t.dataset.i].exam = t.value;
+  else if (f === 'start') S.start = t.value || iso(new Date());
+  else if (f === 'cls') S.cls = t.value;
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
